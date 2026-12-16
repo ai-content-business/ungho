@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title>AI Content Business – Bản thử nghiệm</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f9;--card:#fff;--ink:#182033;--muted:#667085;--line:#e4e7ec;--accent:#2563eb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#111827;color:#fff;padding:26px 18px 22px}header .tag{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#93c5fd;font-weight:700}h1{font-size:25px;line-height:1.2;margin:7px 0}header p{margin:8px 0 0;color:#d1d5db;font-size:14px}
+main{max-width:760px;margin:18px auto;padding:0 14px 42px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:14px;box-shadow:0 3px 14px #1018280a}
+h2{font-size:18px;margin:0 0 12px}.hint{font-size:13px;color:var(--muted);margin:-5px 0 13px}
+label{display:block;font-size:14px;font-weight:650;margin:12px 0 5px}input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink)}textarea{min-height:90px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.btn{border:0;border-radius:11px;padding:12px 15px;font-weight:700;font-size:15px;cursor:pointer}.primary{background:var(--accent);color:#fff;width:100%;margin-top:15px}.secondary{background:#eef2ff;color:#1d4ed8}.ghost{background:#f2f4f7;color:#344054}
+.output{white-space:pre-wrap;background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:120px}
+small,.foot{color:var(--muted);font-size:12px}.notice{background:#fffaeb;border:1px solid #fedf89;color:#93370d;border-radius:12px;padding:12px;font-size:13px}
+.history-item{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.history-item:last-child{border:0}
+@media(max-width:520px){.grid{grid-template-columns:1fr}header{padding-top:22px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="tag">Bản thử nghiệm 0.1 · miễn phí</div>
+ <h1>AI Content Business</h1>
+ <p>Công cụ tạo bản nháp nội dung bán hàng tiếng Việt cho cửa hàng nhỏ.</p>
+</header>
+<main>
+ <section class="card">
+  <h2>1. Thông tin sản phẩm</h2>
+  <p class="hint">Điền càng cụ thể, nội dung gợi ý càng sát nhu cầu.</p>
+  <label for="brand">Tên cửa hàng / thương hiệu</label><input id="brand" placeholder="Ví dụ: Tiệm Trà Mộc">
+  <label for="product">Tên sản phẩm / dịch vụ *</label><input id="product" placeholder="Ví dụ: Trà đào cam sả" required>
+  <div class="grid">
+   <div><label for="price">Giá bán</label><input id="price" placeholder="Ví dụ: 35.000đ"></div>
+   <div><label for="promo">Ưu đãi (nếu có)</label><input id="promo" placeholder="Ví dụ: Mua 2 tặng 1"></div>
+  </div>
+  <label for="benefit">Điểm nổi bật / lợi ích</label><textarea id="benefit" placeholder="Ví dụ: Trà pha trong ngày, vị thanh, có thể chọn ít đường..."></textarea>
+  <label for="customer">Khách hàng mục tiêu</label><input id="customer" placeholder="Ví dụ: Nhân viên văn phòng, sinh viên">
+  <label for="cta">Thông tin đặt hàng / lời kêu gọi</label><input id="cta" placeholder="Ví dụ: Nhắn tin để đặt hàng, giao trong nội thành">
+ </section>
+ <section class="card">
+  <h2>2. Cách viết</h2>
+  <div class="grid">
+   <div><label for="channel">Kênh đăng</label><select id="channel"><option>Facebook</option><option>Zalo</option><option>TikTok</option><option>Instagram</option></select></div>
+   <div><label for="tone">Giọng văn</label><select id="tone"><option>Thân thiện</option><option>Chuyên nghiệp</option><option>Trẻ trung</option><option>Sang trọng</option><option>Hài hước</option></select></div>
+  </div>
+  <div class="grid">
+   <div><label for="goal">Mục tiêu</label><select id="goal"><option>Bán hàng</option><option>Tăng tương tác</option><option>Giới thiệu sản phẩm</option><option>Thông báo khuyến mãi</option></select></div>
+   <div><label for="length">Độ dài</label><select id="length"><option>Ngắn gọn</option><option>Vừa phải</option><option>Chi tiết</option></select></div>
+  </div>
+  <button class="btn primary" id="generate">✨ Tạo 3 bản nháp nội dung</button>
+  <p class="foot">Bản 0.1 chạy trực tiếp trên thiết bị, không cần tài khoản, API key hoặc gửi dữ liệu lên máy chủ.</p>
+ </section>
+ <section class="card" id="results" hidden>
+  <h2>3. Nội dung gợi ý</h2>
+  <div id="outputs"></div>
+  <div class="actions"><button class="btn secondary" id="copyAll">Sao chép tất cả</button><button class="btn ghost" id="save">Lưu vào lịch sử</button></div>
+ </section>
+ <section class="card">
+  <h2>Lịch sử trên thiết bị</h2>
+  <div id="history"><small>Chưa có nội dung được lưu.</small></div>
+  <button class="btn ghost" id="clear" style="margin-top:10px">Xóa lịch sử</button>
+ </section>
+ <div class="notice"><b>Lưu ý:</b> Đây là bản MVP tạo nội dung theo mẫu, chưa kết nối mô hình AI tạo sinh. Hãy kiểm tra giá, ưu đãi và mọi tuyên bố quảng cáo trước khi đăng. Không nhập dữ liệu khách hàng nhạy cảm.</div>
+ <p class="foot" style="text-align:center;margin-top:18px">AI Content Business · MVP 0.1 · Dữ liệu lưu cục bộ trong trình duyệt.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let latest=[];
+const clean=s=>(s||"").trim();
+function generate(){
+ const brand=clean($("brand").value)||"cửa hàng của chúng tôi";
+ const product=clean($("product").value);
+ if(!product){alert("Vui lòng nhập tên sản phẩm / dịch vụ.");$("product").focus();return;}
+ const price=clean($("price").value),promo=clean($("promo").value),benefit=clean($("benefit").value),customer=clean($("customer").value)||"bạn",cta=clean($("cta").value)||"Nhắn tin cho chúng tôi để được tư vấn.";
+ const channel=$("channel").value,tone=$("tone").value,goal=$("goal").value,length=$("length").value;
+ const priceLine=price?`💰 Giá tham khảo: ${price}\n`:"";
+ const promoLine=promo?`🎁 Ưu đãi: ${promo}\n`:"";
+ const benefitLine=benefit?`✨ ${benefit}\n`:"";
+ const hook={
+ "Bán hàng": [`Đang tìm ${product}? Có thể đây chính là lựa chọn bạn cần!`,`Một gợi ý đáng thử dành cho ${customer}: ${product}.`,`Đừng bỏ lỡ ${product} từ ${brand}!`],
+ "Tăng tương tác":[`Bạn đã thử ${product} chưa? Chia sẻ cảm nhận với chúng mình nhé!`,`Nếu chọn ${product}, bạn ưu tiên điều gì nhất?`,`Tag người bạn muốn cùng trải nghiệm ${product} nhé!`],
+ "Giới thiệu sản phẩm":[`Làm quen với ${product} – sản phẩm từ ${brand}.`,`Hôm nay, ${brand} giới thiệu ${product}.`,`Có gì đáng chú ý ở ${product}? Cùng tìm hiểu nhé!`],
+ "Thông báo khuyến mãi":[`Tin vui dành cho bạn: ${product} đang có ưu đãi!`,`Ưu đãi mới tại ${brand} dành cho ${product}.`,`Đây là thời điểm phù hợp để trải nghiệm ${product}!`]
+ }[goal];
+ const closings=[cta,`Quan tâm đến ${product}? ${cta}`,`Lưu bài viết để xem lại và ${cta.toLowerCase()}`];
+ const bodies=hook.map((h,i)=>{
+  let text="";
+  if(tone==="Chuyên nghiệp") text=`${h}\n\n${benefitLine}${priceLine}${promoLine}Sản phẩm phù hợp với ${customer}. ${cta}`;
+  else if(tone==="Trẻ trung") text=`${h} 🔥\n\n${benefitLine}${promoLine}${priceLine}Hợp gu ${customer} muốn khám phá điều mới mẻ.\n\n${closings[i]} 💬`;
+  else if(tone==="Sang trọng") text=`${h}\n\n${benefitLine}${priceLine}${promoLine}Một lựa chọn được tuyển chọn dành cho ${customer}.\n\n${cta}`;
+  else if(tone==="Hài hước") text=`${h} 😄\n\n${benefitLine}${priceLine}${promoLine}Biết đâu bạn lại tìm được “chân ái” mới!\n\n${closings[i]} 😉`;
+  else text=`${h} 😊\n\n${benefitLine}${priceLine}${promoLine}Rất đáng để ${customer} tham khảo.\n\n${closings[i]}`;
+  if(length==="Ngắn gọn") text=text.split("\n").filter(Boolean).slice(0,4).join("\n");
+  if(length==="Chi tiết") text+=`\n\n📌 Vì sao nên tham khảo?\n• Thông tin rõ ràng về ${product}.\n• Có thể trao đổi thêm để chọn phương án phù hợp.\n\n#${product.replace(/[^a-zA-Z0-9À-ỹ]/g,"")} #${brand.replace(/[^a-zA-Z0-9À-ỹ]/g,"")}`;
+  return `${h}\n\n${text.replace(h+"\n\n","")}\n\n— ${brand}`;
+ });
+ latest=bodies.map((text,i)=>({title:`Bản ${i+1}`,text:`${text}\n\n[Định dạng gợi ý: ${channel}]`}));
+ $("outputs").innerHTML="";
+ latest.forEach((item,i)=>{
+  const wrap=document.createElement("div");wrap.innerHTML=`<b>${item.title}</b><div class="output"></div><button class="btn secondary">Sao chép bản này</button>`;
+  wrap.querySelector(".output").textContent=item.text;
+  wrap.querySelector("button").addEventListener("click",()=>copyText(item.text));
+  $("outputs").appendChild(wrap);
+ });
+ $("results").hidden=false;
+ $("results").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function copyText(text){
+ try{await navigator.clipboard.writeText(text);alert("Đã sao chép nội dung.");}
+ catch(e){const t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();alert("Đã sao chép nội dung.");}
+}
+$("generate").addEventListener("click",generate);
+$("copyAll").addEventListener("click",()=>copyText(latest.map(x=>x.title+"\n"+x.text).join("\n\n----------------\n\n")));
+$("save").addEventListener("click",()=>{
+ if(!latest.length)return;
+ const h=JSON.parse(localStorage.getItem("aicb_history")||"[]");
+ h.unshift({date:new Date().toLocaleString("vi-VN"),product:clean($("product").value),items:latest});
+ localStorage.setItem("aicb_history",JSON.stringify(h.slice(0,15)));renderHistory();alert("Đã lưu lịch sử trên thiết bị.");
+});
+function renderHistory(){
+ const h=JSON.parse(localStorage.getItem("aicb_history")||"[]");
+ $("history").innerHTML="";
+ if(!h.length){$("history").innerHTML="<small>Chưa có nội dung được lưu.</small>";return;}
+ h.forEach(entry=>{
+  const d=document.createElement("div");d.className="history-item";
+  const b=document.createElement("b");b.textContent=entry.product+" · "+entry.date;d.appendChild(b);
+  entry.items.forEach(it=>{const p=document.createElement("p");p.textContent=it.title+": "+it.text.slice(0,130)+"…";d.appendChild(p);});
+  $("history").appendChild(d);
+ });
+}
+$("clear").addEventListener("click",()=>{if(confirm("Xóa toàn bộ lịch sử đã lưu trên thiết bị?")){localStorage.removeItem("aicb_history");renderHistory();}});
+renderHistory();
+</script>
+</body>
+</html>
